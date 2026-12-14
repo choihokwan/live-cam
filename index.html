@@ -257,18 +257,19 @@
                     <ol class="text-xs text-zinc-300 space-y-2 list-decimal list-inside leading-relaxed">
                         <li>複製上方的 <strong>「vMix 專屬無邊框接收網址」</strong> 傳送到電腦。</li>
                         <li>在電腦開啟 <strong>vMix</strong>，點擊左下角 <span class="px-1.5 py-0.5 bg-studio-800 rounded text-zinc-200 font-mono">Add Input</span> → 選擇 <span class="px-1.5 py-0.5 bg-studio-800 rounded text-zinc-200 font-mono">Web Browser</span>。</li>
-                        <li>貼上網址並將解析度設為 <span class="text-emerald-400 font-mono">1920x1080</span>，點擊 OK 即可即時接收手機合成後的畫面與聲音！</li>
+                        <li>貼上網址並將解析度設為 <span id="vmixGuideRes" class="text-emerald-400 font-mono">1920x1080</span>，點擊 OK 即可即時接收手機合成後的畫面與聲音！</li>
                     </ol>
                 </div>
 
                 <!-- Output Resolution & Frame Rate Selector -->
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block text-[11px] font-semibold text-zinc-400 mb-1">合成輸出解析度</label>
+                        <label class="block text-[11px] font-semibold text-zinc-400 mb-1">合成輸出解析度 (預設 1080p)</label>
                         <select id="canvasResSelect" class="w-full bg-studio-800 border border-studio-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
-                            <option value="1280x720" selected>720p HD (低延遲推薦)</option>
-                            <option value="1920x1080">1080p Full HD (高畫質)</option>
-                            <option value="720x1280">720x1280 (直式 9:16 直播)</option>
+                            <option value="1920x1080" selected>1080p Full HD (標準推薦)</option>
+                            <option value="3840x2160">4K Ultra HD (3840x2160)</option>
+                            <option value="1080x1920">1080p 直式 (1080x1920)</option>
+                            <option value="2160x3840">4K 直式 (2160x3840)</option>
                         </select>
                     </div>
                     <div>
@@ -408,8 +409,8 @@
                 isMuted: false,
                 isDemoMode: false,
                 showGraphics: true,
-                canvasWidth: 1280,
-                canvasHeight: 720,
+                canvasWidth: 1920,
+                canvasHeight: 1080,
                 mirrorMode: 'auto',
                 wakeLock: null,
                 audioCtx: null,
@@ -670,8 +671,9 @@
                     const constraints = {
                         video: {
                             facingMode: { ideal: state.facingMode },
-                            width: { ideal: state.canvasWidth },
-                            height: { ideal: state.canvasHeight }
+                            width: { ideal: state.canvasWidth, min: Math.min(1920, state.canvasWidth) },
+                            height: { ideal: state.canvasHeight, min: Math.min(1080, state.canvasHeight) },
+                            frameRate: { ideal: 30, max: 60 }
                         },
                         audio: {
                             echoCancellation: true,
@@ -686,8 +688,13 @@
                     rawVideo.srcObject = stream;
                     await rawVideo.play();
 
+                    // Log actual hardware camera capture resolution
+                    const videoTrack = stream.getVideoTracks()[0];
+                    const settings = videoTrack ? videoTrack.getSettings() : {};
+                    const actualRes = (settings.width && settings.height) ? `${settings.width}x${settings.height}` : `${state.canvasWidth}x${state.canvasHeight}`;
+
                     senderStartOverlay.classList.add('hidden');
-                    streamStateLabel.textContent = '等待 vMix 連線';
+                    streamStateLabel.textContent = `等待 vMix (${actualRes})`;
                     livePulseDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
 
                     // Apply mute state
@@ -695,10 +702,10 @@
 
                     setupAudioLevelMonitor(stream);
                     ensureCompositedStream();
-                    showToast(state.facingMode === 'user' ? '已啟動前鏡頭推流' : '已切換至後置主鏡頭');
+                    showToast(`${state.facingMode === 'user' ? '前鏡頭' : '後置主鏡頭'}已啟動 (${actualRes})`);
                 } catch (err) {
                     console.warn('Camera access failed:', err);
-                    cameraErrorMsg.textContent = '無法存取攝影機（請確認使用 HTTPS 網址並允許瀏覽器相機權限），或點擊右側「使用模擬測試訊號」進行測試。';
+                    cameraErrorMsg.textContent = '無法存取高畫質攝影機（請確認使用 HTTPS 網址、允許瀏覽器相機權限，或裝置是否支援所選的 4K 解析度），亦可點擊「使用模擬測試訊號」。';
                     showToast('無法開啟實體鏡頭，可改用模擬訊號測試');
                 }
             }
@@ -969,7 +976,15 @@
                 const [w, h] = e.target.value.split('x').map(Number);
                 state.canvasWidth = w;
                 state.canvasHeight = h;
-                showToast(`輸出解析度已切換為 ${w}x${h}`);
+                const vmixGuideRes = document.getElementById('vmixGuideRes');
+                if (vmixGuideRes) vmixGuideRes.textContent = `${w}x${h}`;
+
+                // Re-request camera stream at the new 1080p / 4K resolution if camera is active
+                if (!state.isDemoMode && state.rawMediaStream) {
+                    startPhoneCamera();
+                } else {
+                    showToast(`輸出解析度已切換為 ${w}x${h}`);
+                }
             });
 
             document.getElementById('mirrorSelect').addEventListener('change', (e) => {
