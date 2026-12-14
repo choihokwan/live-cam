@@ -122,6 +122,78 @@
             <!-- Remote Video Player (Used when in PC/vMix Receiver Mode) -->
             <video id="remoteReceiverVideo" autoplay playsinline muted class="hidden w-full h-full object-contain bg-black"></video>
 
+            <!-- Top-Left Live Status & Audio Meter Overlay -->
+            <div class="control-overlay absolute top-3 left-3 z-20 flex items-center gap-2">
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/10 text-xs font-bold">
+                    <span id="livePulseDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                    <span id="streamStateLabel" class="text-white">準備推流中</span>
+                </div>
+                <div id="peerConnectedCount" class="hidden px-2.5 py-1.5 rounded-full bg-emerald-600/90 text-white text-[11px] font-bold shadow">
+                    vMix / 電腦已連線 (1)
+                </div>
+                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/10">
+                    <i id="micBadgeIcon" class="fa-solid fa-microphone text-emerald-400 text-xs"></i>
+                    <div class="w-12 h-1.5 bg-zinc-700 rounded-full overflow-hidden">
+                        <div id="audioLevelFill" class="h-full w-0 bg-emerald-400 transition-all duration-75"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sender Start Overlay (Initial Camera / Demo Trigger) -->
+            <div id="senderStartOverlay" class="control-overlay absolute inset-0 z-20 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+                <div class="w-14 h-14 rounded-2xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center mb-3">
+                    <i class="fa-solid fa-video text-blue-400 text-2xl"></i>
+                </div>
+                <h2 class="text-base sm:text-lg font-extrabold text-white mb-1">啟動手機攝影機與麥克風推流</h2>
+                <p id="cameraErrorMsg" class="text-xs text-zinc-400 max-w-sm mb-4 leading-relaxed">
+                    開啟後將自動產生 1080p/4K 導播合成畫面，並透過專屬網址傳送至電腦 vMix 或 OBS。
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-2.5">
+                    <button id="startCameraBtn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-lg transition flex items-center gap-2">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>開啟鏡頭並準備推流</span>
+                    </button>
+                    <button id="startDemoBtn" class="px-4 py-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 active:scale-95 text-zinc-200 font-bold text-xs sm:text-sm border border-studio-700 transition">
+                        使用模擬測試訊號
+                    </button>
+                </div>
+            </div>
+
+            <!-- Receiver Connect Overlay (Enter 6-digit PIN from Phone) -->
+            <div id="receiverConnectOverlay" class="hidden control-overlay absolute inset-0 z-20 bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+                <div class="w-14 h-14 rounded-2xl bg-emerald-600/20 border border-emerald-500/40 flex items-center justify-center mb-3">
+                    <i class="fa-solid fa-satellite-dish text-emerald-400 text-2xl"></i>
+                </div>
+                <h2 class="text-base sm:text-lg font-extrabold text-white mb-1">電腦 / vMix 接收手機直播畫面</h2>
+                <p id="receiverStatusHint" class="text-xs text-zinc-400 max-w-sm mb-4">
+                    請輸入手機端顯示的 6 碼推流代碼，即可即時接收手機合成後的影音串流。
+                </p>
+                <div class="flex items-center gap-2 w-full max-w-xs">
+                    <input id="targetRoomInput" type="text" maxlength="6" placeholder="輸入 6 碼代碼" class="flex-1 bg-studio-900 border border-studio-700 rounded-xl px-4 py-2.5 text-center font-mono text-lg font-bold tracking-widest text-white focus:outline-none focus:border-emerald-500">
+                    <button id="connectRoomBtn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-sm shadow-lg transition shrink-0">
+                        連線
+                    </button>
+                </div>
+            </div>
+
+            <!-- Floating Bottom Camera & Overlay Controls (Sender Mode) -->
+            <div class="control-overlay absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-2 rounded-2xl bg-black/75 backdrop-blur-md border border-white/10 shadow-xl">
+                <button id="muteBtn" title="靜音切換" class="w-10 h-10 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 active:scale-95 flex items-center justify-center text-white transition">
+                    <i id="muteBtnIcon" class="fa-solid fa-microphone text-base text-white"></i>
+                </button>
+                <button id="flipCamBtn" title="切換前後鏡頭" class="w-10 h-10 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 active:scale-95 flex items-center justify-center text-white transition">
+                    <i class="fa-solid fa-camera-rotate text-base"></i>
+                </button>
+                <button id="toggleGraphicsBtn" title="開關導播字卡" class="px-3 h-10 rounded-xl bg-blue-600/90 hover:bg-blue-500 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-closed-captioning"></i>
+                    <span>字卡</span>
+                </button>
+                <button id="quickCopyUrlBtn" title="複製 vMix 接收網址" class="px-3 h-10 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-share-nodes"></i>
+                    <span>傳給 vMix</span>
+                </button>
+            </div>
+
             <!-- Receiver Unmute & Diagnostics Floating Pill (Shown in Receiver Mode when stream is active) -->
             <div id="receiverAudioControls" class="hidden absolute top-3 right-3 z-30 flex items-center gap-2">
                 <span id="receiverVideoStats" class="px-3 py-1.5 rounded-xl bg-black/70 backdrop-blur-md border border-white/10 text-[11px] font-mono text-emerald-300">
