@@ -120,83 +120,16 @@
             <canvas id="programCanvas" class="w-full h-full object-contain bg-black"></canvas>
 
             <!-- Remote Video Player (Used when in PC/vMix Receiver Mode) -->
-            <video id="remoteReceiverVideo" autoplay playsinline class="hidden w-full h-full object-contain bg-black"></video>
+            <video id="remoteReceiverVideo" autoplay playsinline muted class="hidden w-full h-full object-contain bg-black"></video>
 
-            <!-- Initial Camera Permission / Startup Overlay (Sender Mode) -->
-            <div id="senderStartOverlay" class="control-overlay absolute inset-0 bg-studio-950/95 flex flex-col items-center justify-center p-6 text-center z-20">
-                <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600/20 to-red-600/20 border border-blue-500/30 flex items-center justify-center mb-4 text-blue-400 text-2xl">
-                    <i class="fa-solid fa-video"></i>
-                </div>
-                <h2 class="text-lg font-extrabold text-white mb-1.5">啟動手機現場攝影機</h2>
-                <p id="cameraErrorMsg" class="text-xs sm:text-sm text-zinc-400 max-w-md mb-5 leading-relaxed">
-                    開啟鏡頭後，系統會自動產生一組「vMix / 電腦接收網址」，並將您的鏡頭與即時導播字卡合成傳送出去。
-                </p>
-                <div class="flex flex-wrap justify-center gap-3">
-                    <button id="startCameraBtn" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-bold text-sm shadow-lg shadow-blue-600/30 transition">
-                        <i class="fa-solid fa-camera mr-2"></i>開啟鏡頭並準備推流
-                    </button>
-                    <button id="startDemoBtn" class="px-5 py-3 rounded-xl bg-studio-800 hover:bg-studio-700 active:scale-95 text-zinc-200 font-semibold text-sm border border-studio-700 transition">
-                        使用模擬測試訊號
-                    </button>
-                </div>
-            </div>
-
-            <!-- Receiver Connect Overlay (Shown when user switches to PC/vMix Receiver Mode without ?room= parameter) -->
-            <div id="receiverConnectOverlay" class="hidden absolute inset-0 bg-studio-950/95 flex flex-col items-center justify-center p-6 text-center z-20">
-                <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mb-4 text-emerald-400 text-2xl">
-                    <i class="fa-solid fa-tv"></i>
-                </div>
-                <h2 class="text-lg font-extrabold text-white mb-1.5">電腦 / vMix 遠端接收端</h2>
-                <p class="text-xs sm:text-sm text-zinc-400 max-w-md mb-4">
-                    請輸入手機端顯示的 6 碼房間代碼，即可跨網路即時觀看手機直播畫面。
-                </p>
-                <div class="flex items-center gap-2 w-full max-w-xs mb-3">
-                    <input id="targetRoomInput" type="text" placeholder="輸入手機代碼 (例: 849201)" class="flex-1 bg-studio-800 border border-studio-600 rounded-xl px-4 py-3 text-center text-base font-mono font-bold tracking-widest text-white uppercase focus:outline-none focus:border-emerald-500">
-                    <button id="connectRoomBtn" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-sm transition">
-                        連線
-                    </button>
-                </div>
-                <p id="receiverStatusHint" class="text-xs text-zinc-500">提示：若在 vMix 的 Web Browser 中開啟專屬接收網址，將自動全螢幕無邊框連線。</p>
-            </div>
-
-            <!-- Top Floating Audio Meter & Wake-Lock Reminder (Sender Control Overlay) -->
-            <div id="topFloatingBar" class="control-overlay absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none z-10">
-                <div class="px-3 py-1.5 rounded-xl bg-black/65 backdrop-blur-md border border-white/10 flex items-center gap-2 text-xs">
-                    <span id="livePulseDot" class="w-2.5 h-2.5 rounded-full bg-zinc-500"></span>
-                    <span id="streamStateLabel" class="font-bold text-zinc-200">待機預覽中</span>
-                    <span id="peerConnectedCount" class="hidden px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">vMix 已連線</span>
-                </div>
-
-                <!-- Real-time Mic Audio Level Bar -->
-                <div class="px-3 py-1.5 rounded-xl bg-black/65 backdrop-blur-md border border-white/10 flex items-center gap-2">
-                    <i id="micBadgeIcon" class="fa-solid fa-microphone text-emerald-400 text-xs"></i>
-                    <div class="w-16 sm:w-20 h-2 bg-zinc-800 rounded-full overflow-hidden">
-                        <div id="audioLevelFill" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-400 to-red-500 w-0 transition-all duration-75"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Bottom Touch Control Bar (Sender Mode) -->
-            <div id="bottomControlBar" class="control-overlay absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 z-10">
-                <div class="flex items-center gap-2">
-                    <!-- Mute Mic -->
-                    <button id="muteBtn" class="w-12 h-12 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 backdrop-blur-md border border-white/15 flex items-center justify-center text-white active:scale-95 transition shadow-lg" title="靜音切換">
-                        <i id="muteBtnIcon" class="fa-solid fa-microphone text-base"></i>
-                    </button>
-                    <!-- Switch Camera (Front / Back) -->
-                    <button id="flipCamBtn" class="w-12 h-12 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 backdrop-blur-md border border-white/15 flex items-center justify-center text-white active:scale-95 transition shadow-lg" title="切換前後鏡頭">
-                        <i class="fa-solid fa-camera-rotate text-base"></i>
-                    </button>
-                    <!-- Toggle On-Screen Graphics (Lower Third) -->
-                    <button id="toggleGraphicsBtn" class="w-12 h-12 rounded-2xl bg-blue-600/90 hover:bg-blue-500 backdrop-blur-md border border-white/15 flex items-center justify-center text-white active:scale-95 transition shadow-lg" title="顯示/隱藏字卡與角標">
-                        <i class="fa-solid fa-closed-captioning text-base"></i>
-                    </button>
-                </div>
-
-                <!-- Quick Copy vMix URL Button -->
-                <button id="quickCopyUrlBtn" class="px-4 h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-xl shadow-emerald-600/25 transition">
-                    <i class="fa-solid fa-copy"></i>
-                    <span>複製 vMix 接收網址</span>
+            <!-- Receiver Unmute & Diagnostics Floating Pill (Shown in Receiver Mode when stream is active) -->
+            <div id="receiverAudioControls" class="hidden absolute top-3 right-3 z-30 flex items-center gap-2">
+                <span id="receiverVideoStats" class="px-3 py-1.5 rounded-xl bg-black/70 backdrop-blur-md border border-white/10 text-[11px] font-mono text-emerald-300">
+                    等待視訊幀...
+                </span>
+                <button id="receiverUnmuteBtn" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-black font-bold text-xs shadow-lg transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-volume-xmark"></i>
+                    <span>點擊開啟聲音</span>
                 </button>
             </div>
         </section>
@@ -545,7 +478,16 @@
                 try {
                     if (state.role === 'sender') {
                         const peerId = `vmix-live-${code}`;
-                        state.peer = new Peer(peerId, { debug: 0 });
+                        state.peer = new Peer(peerId, {
+                            debug: 0,
+                            config: {
+                                iceServers: [
+                                    { urls: 'stun:stun.l.google.com:19302' },
+                                    { urls: 'stun:stun1.l.google.com:19302' },
+                                    { urls: 'stun:stun2.l.google.com:19302' }
+                                ]
+                            }
+                        });
 
                         state.peer.on('open', () => {
                             if (peerEngineBadge) {
@@ -557,9 +499,13 @@
 
                         // Answer incoming connection requests from PC / vMix
                         state.peer.on('call', (call) => {
-                            if (!state.compositedStream) {
+                            if (!state.rawMediaStream && !state.isDemoMode) {
                                 startDemoSignal();
+                            } else {
+                                ensureCompositedStream();
                             }
+                            // Force an immediate frame draw before answering so stream has active video frames
+                            drawSingleFrame();
                             call.answer(state.compositedStream);
                             state.activeCalls.push(call);
                             updateConnectedReceivers();
@@ -575,7 +521,16 @@
                         });
                     } else {
                         // Receiver Mode (PC / vMix)
-                        state.peer = new Peer({ debug: 0 });
+                        state.peer = new Peer({
+                            debug: 0,
+                            config: {
+                                iceServers: [
+                                    { urls: 'stun:stun.l.google.com:19302' },
+                                    { urls: 'stun:stun1.l.google.com:19302' },
+                                    { urls: 'stun:stun2.l.google.com:19302' }
+                                ]
+                            }
+                        });
                         state.peer.on('open', () => {
                             setConnStatus('ready', '接收端已就緒');
                             if (targetRoomParam) {
@@ -629,10 +584,13 @@
                 receiverStatusHint.textContent = `正在連線至手機房間 #${cleanCode}...`;
                 setConnStatus('wait', `連線至 #${cleanCode}`);
 
-                // Create a dummy silent/blank stream to initiate WebRTC call
+                // Use PeerJS data connection first to wake/verify sender, and initiate media call with valid video+audio track
                 const dummyCanvas = document.createElement('canvas');
-                dummyCanvas.width = 16; dummyCanvas.height = 16;
-                const dummyStream = dummyCanvas.captureStream(1);
+                dummyCanvas.width = 64; dummyCanvas.height = 64;
+                const dCtx = dummyCanvas.getContext('2d');
+                dCtx.fillStyle = '#000';
+                dCtx.fillRect(0, 0, 64, 64);
+                const dummyStream = dummyCanvas.captureStream(5);
 
                 const call = state.peer.call(`vmix-live-${cleanCode}`, dummyStream);
                 if (!call) {
@@ -640,23 +598,81 @@
                     return;
                 }
 
+                const receiverAudioControls = document.getElementById('receiverAudioControls');
+                const receiverVideoStats = document.getElementById('receiverVideoStats');
+                const receiverUnmuteBtn = document.getElementById('receiverUnmuteBtn');
+
+                // Timeout check if ICE negotiation stalls (e.g., strict corporate/5G symmetric NAT)
+                const connectTimeout = setTimeout(() => {
+                    if (!remoteReceiverVideo.srcObject || remoteReceiverVideo.readyState < 2) {
+                        receiverStatusHint.textContent = '連線超時（可能受限於 5G/公司防火牆 NAT），建議手機與電腦連同一個 Wi-Fi 再試';
+                    }
+                }, 10000);
+
                 call.on('stream', (remoteStream) => {
+                    clearTimeout(connectTimeout);
                     receiverConnectOverlay.classList.add('hidden');
                     programCanvas.classList.add('hidden');
                     remoteReceiverVideo.classList.remove('hidden');
+                    if (!isVmixCleanMode) {
+                        receiverAudioControls.classList.remove('hidden');
+                    }
+
+                    // Keep muted initially to guarantee browser autoplay succeeds without black screen
+                    remoteReceiverVideo.muted = true;
                     remoteReceiverVideo.srcObject = remoteStream;
-                    remoteReceiverVideo.play().catch(e => console.warn('Autoplay note:', e));
+
+                    const forcePlay = () => {
+                        remoteReceiverVideo.play().then(() => {
+                            const vw = remoteReceiverVideo.videoWidth;
+                            const vh = remoteReceiverVideo.videoHeight;
+                            if (vw && vh) {
+                                receiverVideoStats.textContent = `接收中: ${vw}x${vh}`;
+                            }
+                        }).catch(err => {
+                            console.warn('Autoplay retry:', err);
+                        });
+                    };
+
+                    remoteReceiverVideo.onloadedmetadata = forcePlay;
+                    remoteReceiverVideo.onloadeddata = forcePlay;
+                    forcePlay();
+
+                    // Monitor incoming video resolution every second
+                    clearInterval(remoteReceiverVideo._statTimer);
+                    remoteReceiverVideo._statTimer = setInterval(() => {
+                        if (remoteReceiverVideo.videoWidth > 0) {
+                            receiverVideoStats.textContent = `已連線 • ${remoteReceiverVideo.videoWidth}x${remoteReceiverVideo.videoHeight}`;
+                        }
+                    }, 1000);
+
+                    // Unmute toggle button for desktop browser users
+                    receiverUnmuteBtn.onclick = () => {
+                        remoteReceiverVideo.muted = !remoteReceiverVideo.muted;
+                        if (!remoteReceiverVideo.muted) {
+                            receiverUnmuteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i><span>聲音已開啟</span>';
+                            receiverUnmuteBtn.className = 'px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow-lg transition flex items-center gap-1.5';
+                        } else {
+                            receiverUnmuteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i><span>點擊開啟聲音</span>';
+                            receiverUnmuteBtn.className = 'px-3.5 py-1.5 rounded-xl bg-amber-500 text-black font-bold text-xs shadow-lg transition flex items-center gap-1.5';
+                        }
+                    };
+
                     setConnStatus('live', `已接收手機畫面 (#${cleanCode})`);
                     showToast('已成功接收手機即時直播畫面！');
                 });
 
                 call.on('close', () => {
+                    clearTimeout(connectTimeout);
+                    clearInterval(remoteReceiverVideo._statTimer);
+                    receiverAudioControls.classList.add('hidden');
                     setConnStatus('wait', '手機端已結束串流');
                     receiverConnectOverlay.classList.remove('hidden');
                     receiverStatusHint.textContent = '手機推流端已斷線，請重新連線';
                 });
 
                 call.on('error', () => {
+                    clearTimeout(connectTimeout);
                     receiverStatusHint.textContent = '找不到該房間代碼，請確認手機已開啟直播網頁';
                 });
             }
@@ -754,56 +770,61 @@
 
             // --- Real-time Compositor Render Loop (Draws Camera + Lower-Third Graphics onto Canvas) ---
             let demoHue = 215;
-            function renderCompositorLoop() {
-                if (state.role === 'sender') {
+            function drawSingleFrame() {
+                if (state.role !== 'sender') return;
+                if (programCanvas.width !== state.canvasWidth || programCanvas.height !== state.canvasHeight) {
                     programCanvas.width = state.canvasWidth;
                     programCanvas.height = state.canvasHeight;
-                    const w = programCanvas.width;
-                    const h = programCanvas.height;
-
-                    ctx.clearRect(0, 0, w, h);
-
-                    // 1. Draw Video Feed or Demo Background
-                    if (!state.isDemoMode && rawVideo.readyState >= 2) {
-                        const vw = rawVideo.videoWidth || w;
-                        const vh = rawVideo.videoHeight || h;
-                        const scale = Math.max(w / vw, h / vh);
-                        const drawW = vw * scale;
-                        const drawH = vh * scale;
-                        const offsetX = (w - drawW) / 2;
-                        const offsetY = (h - drawH) / 2;
-
-                        const shouldMirror = state.mirrorMode === 'on' || (state.mirrorMode === 'auto' && state.facingMode === 'user');
-                        ctx.save();
-                        if (shouldMirror) {
-                            ctx.translate(w, 0);
-                            ctx.scale(-1, 1);
-                        }
-                        ctx.drawImage(rawVideo, offsetX, offsetY, drawW, drawH);
-                        ctx.restore();
-                    } else {
-                        // Animated Studio Demo Pattern
-                        demoHue = (demoHue + 0.25) % 360;
-                        const grad = ctx.createLinearGradient(0, 0, w, h);
-                        grad.addColorStop(0, `hsl(${demoHue}, 50%, 16%)`);
-                        grad.addColorStop(1, `hsl(${(demoHue + 60) % 360}, 60%, 10%)`);
-                        ctx.fillStyle = grad;
-                        ctx.fillRect(0, 0, w, h);
-
-                        ctx.fillStyle = 'rgba(255,255,255,0.85)';
-                        ctx.font = `bold ${Math.round(w * 0.026)}px "Noto Sans TC", sans-serif`;
-                        ctx.textAlign = 'center';
-                        ctx.fillText('行動直播測試訊號源 (MOBILE STREAM READY)', w / 2, h / 2 - 12);
-                        ctx.fillStyle = 'rgba(161,161,170,0.85)';
-                        ctx.font = `${Math.round(w * 0.018)}px monospace`;
-                        ctx.fillText(`ROOM ID: ${state.myRoomId || '------'}  |  ${w}x${h} 30FPS`, w / 2, h / 2 + 22);
-                    }
-
-                    // 2. Draw Broadcast Overlays (Lower-Third & Top-Right LIVE Clock) if enabled
-                    if (state.showGraphics) {
-                        drawBroadcastGraphics(ctx, w, h);
-                    }
                 }
+                const w = programCanvas.width;
+                const h = programCanvas.height;
+
+                ctx.clearRect(0, 0, w, h);
+
+                // 1. Draw Video Feed or Demo Background
+                if (!state.isDemoMode && rawVideo.readyState >= 2) {
+                    const vw = rawVideo.videoWidth || w;
+                    const vh = rawVideo.videoHeight || h;
+                    const scale = Math.max(w / vw, h / vh);
+                    const drawW = vw * scale;
+                    const drawH = vh * scale;
+                    const offsetX = (w - drawW) / 2;
+                    const offsetY = (h - drawH) / 2;
+
+                    const shouldMirror = state.mirrorMode === 'on' || (state.mirrorMode === 'auto' && state.facingMode === 'user');
+                    ctx.save();
+                    if (shouldMirror) {
+                        ctx.translate(w, 0);
+                        ctx.scale(-1, 1);
+                    }
+                    ctx.drawImage(rawVideo, offsetX, offsetY, drawW, drawH);
+                    ctx.restore();
+                } else {
+                    // Animated Studio Demo Pattern
+                    demoHue = (demoHue + 0.25) % 360;
+                    const grad = ctx.createLinearGradient(0, 0, w, h);
+                    grad.addColorStop(0, `hsl(${demoHue}, 50%, 16%)`);
+                    grad.addColorStop(1, `hsl(${(demoHue + 60) % 360}, 60%, 10%)`);
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, w, h);
+
+                    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                    ctx.font = `bold ${Math.round(w * 0.026)}px "Noto Sans TC", sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.fillText('行動直播測試訊號源 (MOBILE STREAM READY)', w / 2, h / 2 - 12);
+                    ctx.fillStyle = 'rgba(161,161,170,0.85)';
+                    ctx.font = `${Math.round(w * 0.018)}px monospace`;
+                    ctx.fillText(`ROOM ID: ${state.myRoomId || '------'}  |  ${w}x${h} 30FPS`, w / 2, h / 2 + 22);
+                }
+
+                // 2. Draw Broadcast Overlays (Lower-Third & Top-Right LIVE Clock) if enabled
+                if (state.showGraphics) {
+                    drawBroadcastGraphics(ctx, w, h);
+                }
+            }
+
+            function renderCompositorLoop() {
+                drawSingleFrame();
                 requestAnimationFrame(renderCompositorLoop);
             }
 
